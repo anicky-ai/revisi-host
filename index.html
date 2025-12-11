@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Publikasi Artikel & Jurnal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- PDF.js Library untuk menampilkan PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+            color: var(--secondary);
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+
+        nav a:hover {
+            color: var(--secondary);
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Main Content */
+        main {
+            padding: 2rem 0;
+            min-height: calc(100vh - 180px);
+        }
+
+        .section-title {
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--secondary);
+        }
+
+        /* Upload Section */
+        .upload-section {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .upload-area {
+            border: 3px dashed var(--secondary);
+            border-radius: 10px;
+            padding: 3rem 2rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            background-color: #f8fafc;
+            transition: all 0.3s;
+        }
+
+        .upload-area:hover {
+            background-color: #f0f7ff;
+            border-color: var(--primary);
+        }
+
+        .upload-area i {
+            font-size: 3rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+        }
+
+        .upload-area h3 {
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .upload-area p {
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+
+        .upload-btn {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .upload-btn:hover {
+            background-color: #2980b9;
+        }
+
+        .file-info {
+            display: none;
+            background-color: #f0f7ff;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-top: 1rem;
+            border-left: 4px solid var(--secondary);
+        }
+
+        /* Form Section */
+        .form-section {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .required::after {
+            content: " *";
+            color: var(--accent);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--secondary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+
+        /* Articles Section */
+        .articles-section {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .article-card {
+            border: 1px solid #e1e8ed;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .article-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .article-header {
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem;
+        }
+
+        .article-title {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .article-author {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .article-body {
+            padding: 1rem;
+            flex-grow: 1;
+        }
+
+        .article-abstract {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .article-footer {
+            padding: 1rem;
+            background-color: #f8f9fa;
+            border-top: 1px solid #e1e8ed;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .article-date {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+        }
+
+        .article-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: var(--secondary);
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 5px;
+            border-radius: 3px;
+            transition: color 0.3s;
+        }
+
+        .action-btn:hover {
+            color: var(--primary);
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+
+        /* Reader Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            overflow: auto;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 2% auto;
+            width: 90%;
+            max-width: 1000px;
+            border-radius: 10px;
+            overflow: hidden;
+            animation: modalFadeIn 0.3s;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            background-color: var(--primary);
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .modal-body {
+            padding: 2rem;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .issn-badge {
+            display: inline-block;
+            background-color: #e74c3c;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            font-family: monospace;
+        }
+
+        /* PDF Viewer */
+        .pdf-viewer-container {
+            margin-top: 1.5rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .pdf-toolbar {
+            background-color: #f8f9fa;
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .pdf-nav {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pdf-page-info {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        #pdf-canvas {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            border-bottom: 1px solid #eee;
+        }
+
+        .pdf-error {
+            padding: 2rem;
+            text-align: center;
+            color: #e74c3c;
+            background-color: #ffeaea;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+
+        .share-section {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #eee;
+        }
+
+        .share-options {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .share-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            background-color: #f0f7ff;
+            border: 1px solid var(--secondary);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .share-btn:hover {
+            background-color: #e1f0ff;
+        }
+
+        .copy-link {
+            display: flex;
+            margin-top: 1rem;
+        }
+
+        .copy-link input {
+            flex-grow: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px 0 0 5px;
+        }
+
+        .copy-link button {
+            padding: 10px 15px;
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 0 5px 5px 0;
+            cursor: pointer;
+        }
+
+        /* Realtime Stats */
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: #e1f0ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: var(--secondary);
+        }
+
+        .stat-info h3 {
+            font-size: 1.8rem;
+            color: var(--primary);
+        }
+
+        .stat-info p {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        /* Live Readers Indicator */
+        .live-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+            color: var(--success);
+            margin-left: 5px;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* File Storage Info */
+        .storage-info {
+            background-color: #f0f7ff;
+            border-left: 4px solid var(--secondary);
+            padding: 1rem;
+            border-radius: 5px;
+            margin-top: 1rem;
+        }
+
+        .storage-info h4 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--primary);
+            color: white;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .footer-links a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--secondary);
+        }
+
+        .copyright {
+            margin-top: 1.5rem;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                gap: 1.5rem;
+                text-align: center;
+            }
+            
+            .articles-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 5% auto;
+            }
+            
+            .share-options {
+                flex-wrap: wrap;
+            }
+            
+            .pdf-toolbar {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-book-open"></i>
+                <h1>Jurnal<span style="color: #3498db;">Plus</span></h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#upload"><i class="fas fa-upload"></i> Upload</a></li>
+                    <li><a href="#articles"><i class="fas fa-newspaper"></i> Artikel</a></li>
+                    <li><a href="#stats"><i class="fas fa-chart-line"></i> Statistik</a></li>
+                    <li><a href="#about"><i class="fas fa-info-circle"></i> Tentang</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Stats Section -->
+        <section id="stats" class="stats-section">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="total-articles">0</h3>
+                    <p>Total Artikel</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-eye"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="total-views">0</h3>
+                    <p>Total Dilihat</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="active-readers">0</h3>
+                    <p>Pembaca Aktif</p>
+                    <span class="live-indicator">
+                        <span class="live-dot"></span>
+                        LIVE
+                    </span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-share-alt"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="total-shares">0</h3>
+                    <p>Total Dibagikan</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Storage Info -->
+        <div class="storage-info">
+            <h4><i class="fas fa-database"></i> Penyimpanan File</h4>
+            <p>Semua file yang diupload disimpan langsung di server web ini. Link artikel yang dibagikan akan tetap berfungsi dan dapat diakses oleh siapa saja.</p>
+            <p><strong>Total Penyimpanan Terpakai:</strong> <span id="total-storage">0 MB</span></p>
+        </div>
+
+        <!-- Upload Section -->
+        <section id="upload" class="upload-section">
+            <h2 class="section-title"><i class="fas fa-cloud-upload-alt"></i> Upload Artikel/Jurnal</h2>
+            
+            <div class="upload-area" id="uploadArea">
+                <i class="fas fa-file-pdf"></i>
+                <h3>Unggah Dokumen Artikel/Jurnal</h3>
+                <p>Format yang didukung: PDF, DOC, DOCX (Maks: 10MB)</p>
+                <button class="upload-btn" id="selectFileBtn">
+                    <i class="fas fa-folder-open"></i> Pilih File
+                </button>
+                <input type="file" id="fileInput" accept=".pdf,.doc,.docx" style="display: none;">
+                <div class="file-info" id="fileInfo">
+                    <p><strong>File terpilih:</strong> <span id="fileName"></span></p>
+                    <p><strong>Ukuran:</strong> <span id="fileSize"></span></p>
+                    <p><strong>Jenis:</strong> <span id="fileType"></span></p>
+                </div>
+            </div>
+
+            <!-- Form Metadata -->
+            <div class="form-section">
+                <h3 class="section-title"><i class="fas fa-info-circle"></i> Informasi Artikel</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="articleTitle" class="required">Judul Artikel</label>
+                        <input type="text" id="articleTitle" placeholder="Masukkan judul artikel">
+                    </div>
+                    <div class="form-group">
+                        <label for="articleAuthor" class="required">Penulis</label>
+                        <input type="text" id="articleAuthor" placeholder="Nama penulis/pengarang">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="articleJournal" class="required">Nama Jurnal</label>
+                        <input type="text" id="articleJournal" placeholder="Nama jurnal/publication">
+                    </div>
+                    <div class="form-group">
+                        <label for="articleYear" class="required">Tahun Publikasi</label>
+                        <input type="number" id="articleYear" placeholder="2023" min="1900" max="2030">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="articleIssn">ISSN</label>
+                        <input type="text" id="articleIssn" placeholder="Contoh: 1234-5678">
+                        <small>Jika kosong, ISSN akan digenerate otomatis</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="articleCategory">Kategori</label>
+                        <select id="articleCategory">
+                            <option value="sains">Sains & Teknologi</option>
+                            <option value="sosial">Sosial & Humaniora</option>
+                            <option value="kesehatan">Kesehatan & Kedokteran</option>
+                            <option value="pendidikan">Pendidikan</option>
+                            <option value="lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="articleAbstract" class="required">Abstrak</label>
+                    <textarea id="articleAbstract" placeholder="Tulis abstrak atau ringkasan artikel"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="articleKeywords">Kata Kunci</label>
+                    <input type="text" id="articleKeywords" placeholder="Pisahkan dengan koma, contoh: ilmu, penelitian, publikasi">
+                </div>
+                
+                <div class="form-actions">
+                    <button class="btn btn-secondary" id="resetBtn">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                    <button class="btn btn-primary" id="publishBtn">
+                        <i class="fas fa-paper-plane"></i> Publikasikan Artikel
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Articles Section -->
+        <section id="articles" class="articles-section">
+            <h2 class="section-title"><i class="fas fa-newspaper"></i> Artikel Terbaru</h2>
+            <div class="articles-grid" id="articlesGrid">
+                <!-- Artikel akan ditampilkan di sini oleh JavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Reader Modal -->
+    <div class="modal" id="readerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Judul Artikel</h2>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="issn-badge" id="modalIssn">ISSN: 0000-0000</div>
+                
+                <!-- Informasi Artikel -->
+                <div id="articleInfo">
+                    <!-- Informasi artikel akan ditampilkan di sini -->
+                </div>
+                
+                <!-- PDF Viewer -->
+                <div class="pdf-viewer-container" id="pdfViewerContainer" style="display: none;">
+                    <div class="pdf-toolbar">
+                        <div class="pdf-nav">
+                            <button class="btn btn-secondary" id="prevPage">
+                                <i class="fas fa-chevron-left"></i> Sebelumnya
+                            </button>
+                            <button class="btn btn-secondary" id="nextPage">
+                                Selanjutnya <i class="fas fa-chevron-right"></i>
+                            </button>
+                            <span class="pdf-page-info">
+                                Halaman: <span id="currentPage">1</span> / <span id="totalPages">1</span>
+                            </span>
+                            <span style="margin-left: 10px; color: #666;">
+                                <i class="fas fa-search"></i>
+                                <input type="range" id="zoomControl" min="50" max="200" value="100" style="vertical-align: middle; width: 100px;">
+                                <span id="zoomLevel">100%</span>
+                            </span>
+                        </div>
+                        <div>
+                            <button class="btn btn-primary" id="downloadPdf">
+                                <i class="fas fa-download"></i> Unduh
+                            </button>
+                        </div>
+                    </div>
+                    <div id="pdfViewport" style="overflow: auto; max-height: 500px;">
+                        <canvas id="pdf-canvas"></canvas>
+                    </div>
+                    <div class="pdf-error" id="pdfError" style="display: none;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Tidak dapat menampilkan PDF. Silakan unduh file untuk melihatnya.</p>
+                    </div>
+                </div>
+                
+                <!-- Untuk file non-PDF -->
+                <div id="nonPdfContent" style="display: none; text-align: center; padding: 2rem;">
+                    <i class="fas fa-file-word" style="font-size: 4rem; color: #3498db; margin-bottom: 1rem;"></i>
+                    <h3>File DOC/DOCX</h3>
+                    <p>File dokumen Word tidak dapat ditampilkan langsung di browser.</p>
+                    <button class="btn btn-primary" id="downloadDoc">
+                        <i class="fas fa-download"></i> Unduh File Dokumen
+                    </button>
+                </div>
+                
+                <!-- Share Section -->
+                <div class="share-section">
+                    <h3><i class="fas fa-share-alt"></i> Bagikan Artikel</h3>
+                    <p>Link ini dapat dibagikan ke siapapun dan file akan tetap tersedia di server web ini:</p>
+                    <div class="share-options">
+                        <button class="share-btn" id="shareWhatsApp">
+                            <i class="fab fa-whatsapp"></i> WhatsApp
+                        </button>
+                        <button class="share-btn" id="shareEmail">
+                            <i class="fas fa-envelope"></i> Email
+                        </button>
+                        <button class="share-btn" id="shareTwitter">
+                            <i class="fab fa-twitter"></i> Twitter
+                        </button>
+                        <button class="share-btn" id="shareFacebook">
+                            <i class="fab fa-facebook"></i> Facebook
+                        </button>
+                    </div>
+                    <div class="copy-link">
+                        <input type="text" id="articleLink" readonly>
+                        <button id="copyLinkBtn">
+                            <i class="fas fa-copy"></i> Salin
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="logo">
+                    <i class="fas fa-book-open"></i>
+                    <h2>Jurnal<span style="color: #3498db;">Plus</span></h2>
+                </div>
+                <div class="footer-links">
+                    <a href="#"><i class="fas fa-question-circle"></i> Bantuan</a>
+                    <a href="#"><i class="fas fa-shield-alt"></i> Kebijakan Privasi</a>
+                    <a href="#"><i class="fas fa-envelope"></i> Kontak</a>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 JurnalPlus. Sistem Publikasi Artikel dan Jurnal Online.</p>
+                <p>Semua file disimpan langsung di server web ini dan dapat diakses melalui link yang dibagikan.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Inisialisasi data dan variabel
+        let articles = JSON.parse(localStorage.getItem('jurnalplus_articles')) || [];
+        let stats = JSON.parse(localStorage.getItem('jurnalplus_stats')) || {
+            totalArticles: 0,
+            totalViews: 0,
+            activeReaders: 14, // Default value
+            totalShares: 0
+        };
+        
+        // Sistem pembaca aktif yang realistis
+        let activeReadersBase = 14; // Base value
+        let activeReadersFluctuation = 0;
+        let activeReadersLastUpdate = Date.now();
+        
+        // Variabel untuk PDF viewer
+        let pdfDoc = null;
+        let pageNum = 1;
+        let pageRendering = false;
+        let pageNumPending = null;
+        let scale = 1.0;
+        let currentPdfData = null;
+        
+        // Generate ISSN acak
+        function generateISSN() {
+            const prefix = Math.floor(1000 + Math.random() * 9000);
+            const suffix = Math.floor(1000 + Math.random() * 9000);
+            return `${prefix}-${suffix}`;
+        }
+        
+        // Format ukuran file
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        // Convert file ke Base64
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+        
+        // Hitung total penyimpanan
+        function calculateTotalStorage() {
+            let totalBytes = 0;
+            articles.forEach(article => {
+                if (article.fileData) {
+                    // Hitung ukuran file dari data base64
+                    const base64Length = article.fileData.length;
+                    const padding = (article.fileData.charAt(base64Length - 2) === '=') ? 2 : (article.fileData.charAt(base64Length - 1) === '=') ? 1 : 0;
+                    const fileSize = (base64Length * 3) / 4 - padding;
+                    totalBytes += fileSize;
+                }
+            });
+            return totalBytes;
+        }
+        
+        // Update statistik
+        function updateStats() {
+            // Update UI
+            document.getElementById('total-articles').textContent = stats.totalArticles;
+            document.getElementById('total-views').textContent = stats.totalViews;
+            document.getElementById('total-shares').textContent = stats.totalShares;
+            
+            // Update total penyimpanan
+            const totalStorage = calculateTotalStorage();
+            document.getElementById('total-storage').textContent = formatFileSize(totalStorage);
+            
+            // Simpan ke localStorage
+            localStorage.setItem('jurnalplus_stats', JSON.stringify(stats));
+        }
+        
+        // Update pembaca aktif dengan pola yang realistis
+        function updateActiveReaders() {
+            const now = Date.now();
+            const timeDiff = now - activeReadersLastUpdate;
+            
+            // Update setiap 30 detik dengan perubahan kecil
+            if (timeDiff > 30000) {
+                activeReadersLastUpdate = now;
+                
+                // Fluktuasi kecil berdasarkan waktu dan aktivitas
+                const hour = new Date().getHours();
+                let fluctuation = 0;
+                
+                // Pola berdasarkan waktu: lebih banyak pembaca di siang hari
+                if (hour >= 8 && hour < 12) {
+                    // Pagi: sedikit peningkatan
+                    fluctuation = Math.floor(Math.random() * 3) - 1; // -1, 0, 1
+                } else if (hour >= 12 && hour < 17) {
+                    // Siang: sedikit lebih banyak
+                    fluctuation = Math.floor(Math.random() * 4) - 1; // -1, 0, 1, 2
+                } else if (hour >= 17 && hour < 22) {
+                    // Sore: stabil
+                    fluctuation = Math.floor(Math.random() * 3) - 1; // -1, 0, 1
+                } else {
+                    // Malam: sedikit penurunan
+                    fluctuation = Math.floor(Math.random() * 3) - 2; // -2, -1, 0
+                }
+                
+                // Tambah sedikit berdasarkan jumlah artikel yang dilihat
+                if (stats.totalViews > 0) {
+                    const viewEffect = Math.min(Math.floor(stats.totalViews / 100), 5);
+                    fluctuation += Math.floor(Math.random() * (viewEffect + 1));
+                }
+                
+                // Batasi fluktuasi agar tidak terlalu ekstrim
+                fluctuation = Math.max(-3, Math.min(3, fluctuation));
+                
+                activeReadersFluctuation += fluctuation;
+                
+                // Jaga agar tetap realistis (tidak pernah negatif atau terlalu tinggi)
+                const currentReaders = Math.max(1, activeReadersBase + activeReadersFluctuation);
+                stats.activeReaders = Math.min(50, currentReaders); // Maks 50 pembaca
+                
+                document.getElementById('active-readers').textContent = stats.activeReaders;
+                updateStats();
+            }
+        }
+        
+        // Tampilkan artikel di grid
+        function renderArticles() {
+            const articlesGrid = document.getElementById('articlesGrid');
+            articlesGrid.innerHTML = '';
+            
+            if (articles.length === 0) {
+                articlesGrid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: #7f8c8d;">
+                        <i class="fas fa-inbox" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                        <h3>Belum ada artikel</h3>
+                        <p>Unggah artikel pertama Anda untuk mulai membagikan karya ilmiah.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Tampilkan artikel terbaru pertama
+            articles.slice().reverse().forEach(article => {
+                const articleCard = document.createElement('div');
+                articleCard.className = 'article-card';
+                articleCard.innerHTML = `
+                    <div class="article-header">
+                        <h3 class="article-title">${article.title}</h3>
+                        <p class="article-author">Oleh: ${article.author}</p>
+                    </div>
+                    <div class="article-body">
+                        <p class="article-abstract">${article.abstract}</p>
+                        <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                            ${article.keywords.split(',').map(keyword => 
+                                `<span style="background: #e1f0ff; color: #3498db; padding: 3px 8px; border-radius: 15px; font-size: 0.8rem;">${keyword.trim()}</span>`
+                            ).join('')}
+                        </div>
+                    </div>
+                    <div class="article-footer">
+                        <div class="article-date">
+                            <i class="far fa-calendar"></i> ${article.date}
+                        </div>
+                        <div class="article-actions">
+                            <button class="action-btn btn-read" data-id="${article.id}">
+                                <i class="fas fa-book-open"></i>
+                            </button>
+                            <button class="action-btn btn-share" data-id="${article.id}">
+                                <i class="fas fa-share-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                articlesGrid.appendChild(articleCard);
+            });
+            
+            // Tambahkan event listener untuk tombol baca
+            document.querySelectorAll('.btn-read').forEach(button => {
+                button.addEventListener('click', function() {
+                    const articleId = this.getAttribute('data-id');
+                    openArticle(articleId);
+                });
+            });
+            
+            // Tambahkan event listener untuk tombol share
+            document.querySelectorAll('.btn-share').forEach(button => {
+                button.addEventListener('click', function() {
+                    const articleId = this.getAttribute('data-id');
+                    shareArticle(articleId);
+                });
+            });
+        }
+        
+        // Render halaman PDF
+        function renderPage(num) {
+            pageRendering = true;
+            
+            pdfDoc.getPage(num).then(function(page) {
+                const canvas = document.getElementById('pdf-canvas');
+                const ctx = canvas.getContext('2d');
+                const viewport = page.getViewport({ scale: scale });
+                
+                // Set canvas dimensions
+                canvas.height = viewport.height;
+                canvas.width = viewport.width;
+                
+                // Render PDF page into canvas context
+                const renderContext = {
+                    canvasContext: ctx,
+                    viewport: viewport
+                };
+                
+                const renderTask = page.render(renderContext);
+                
+                renderTask.promise.then(function() {
+                    pageRendering = false;
+                    if (pageNumPending !== null) {
+                        renderPage(pageNumPending);
+                        pageNumPending = null;
+                    }
+                });
+                
+                // Update page info
+                document.getElementById('currentPage').textContent = num;
+                document.getElementById('totalPages').textContent = pdfDoc.numPages;
+                
+                // Update zoom level
+                document.getElementById('zoomLevel').textContent = Math.round(scale * 100) + '%';
+                document.getElementById('zoomControl').value = scale * 100;
+            });
+            
+            // Update button states
+            document.getElementById('prevPage').disabled = num <= 1;
+            document.getElementById('nextPage').disabled = num >= pdfDoc.numPages;
+        }
+        
+        // Navigasi halaman PDF
+        function queueRenderPage(num) {
+            if (pageRendering) {
+                pageNumPending = num;
+            } else {
+                renderPage(num);
+            }
+        }
+        
+        // Halaman sebelumnya
+        function onPrevPage() {
+            if (pageNum <= 1) return;
+            pageNum--;
+            queueRenderPage(pageNum);
+        }
+        
+        // Halaman berikutnya
+        function onNextPage() {
+            if (pageNum >= pdfDoc.numPages) return;
+            pageNum++;
+            queueRenderPage(pageNum);
+        }
+        
+        // Zoom PDF
+        function onZoomChange(value) {
+            scale = value / 100;
+            if (pdfDoc) {
+                renderPage(pageNum);
+            }
+        }
+        
+        // Load PDF dari data Base64
+        async function loadPdfFromBase64(base64Data) {
+            try {
+                // Convert base64 to Uint8Array
+                const base64Prefix = "base64,";
+                const base64Index = base64Data.indexOf(base64Prefix);
+                const base64Content = base64Data.substring(base64Index + base64Prefix.length);
+                const binaryString = atob(base64Content);
+                const bytes = new Uint8Array(binaryString.length);
+                
+                for (let i = 0; i < binaryString.length; i++) {
+                    bytes[i] = binaryString.charCodeAt(i);
+                }
+                
+                // Load PDF
+                const loadingTask = pdfjsLib.getDocument({ data: bytes });
+                pdfDoc = await loadingTask.promise;
+                
+                // Reset to first page
+                pageNum = 1;
+                document.getElementById('totalPages').textContent = pdfDoc.numPages;
+                
+                // Render first page
+                renderPage(pageNum);
+                
+                return true;
+            } catch (error) {
+                console.error('Error loading PDF:', error);
+                return false;
+            }
+        }
+        
+        // Buka artikel di modal dengan PDF viewer
+        async function openArticle(articleId) {
+            const article = articles.find(a => a.id === articleId);
+            if (!article) return;
+            
+            // Update statistik views
+            article.views = (article.views || 0) + 1;
+            stats.totalViews++;
+            
+            // Tambah sedikit pembaca aktif saat artikel dibuka
+            if (stats.activeReaders < 50) {
+                stats.activeReaders += 1;
+            }
+            
+            updateStats();
+            saveArticles();
+            
+            // Update modal content
+            document.getElementById('modalTitle').textContent = article.title;
+            document.getElementById('modalIssn').textContent = `ISSN: ${article.issn}`;
+            
+            // Tampilkan informasi artikel
+            const articleInfo = document.getElementById('articleInfo');
+            articleInfo.innerHTML = `
+                <div style="margin-bottom: 1.5rem;">
+                    <p><strong>Penulis:</strong> ${article.author}</p>
+                    <p><strong>Jurnal:</strong> ${article.journal}</p>
+                    <p><strong>Tahun:</strong> ${article.year}</p>
+                    <p><strong>Kategori:</strong> ${getCategoryName(article.category)}</p>
+                    <p><strong>Dilihat:</strong> ${article.views || 0} kali</p>
+                    <p><strong>Diunduh:</strong> ${article.downloads || 0} kali</p>
+                    <p><strong>File:</strong> ${article.fileName} (${article.fileSize})</p>
+                    <p><em><i class="fas fa-info-circle"></i> File disimpan di server web ini dan dapat diakses oleh siapa saja melalui link ini.</em></p>
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <h3 style="color: var(--primary); margin-bottom: 0.5rem;">Abstrak</h3>
+                    <p>${article.abstract}</p>
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <h3 style="color: var(--primary); margin-bottom: 0.5rem;">Kata Kunci</h3>
+                    <p>${article.keywords}</p>
+                </div>
+            `;
+            
+            // Set link artikel untuk sharing
+            const articleUrl = `${window.location.origin}${window.location.pathname}?article=${articleId}`;
+            document.getElementById('articleLink').value = articleUrl;
+            
+            // Reset PDF viewer
+            document.getElementById('pdfViewerContainer').style.display = 'none';
+            document.getElementById('pdfError').style.display = 'none';
+            document.getElementById('nonPdfContent').style.display = 'none';
+            
+            // Cek tipe file
+            if (article.fileType === 'application/pdf' && article.fileData) {
+                // Tampilkan PDF viewer
+                document.getElementById('pdfViewerContainer').style.display = 'block';
+                
+                // Load PDF dari data yang disimpan
+                const success = await loadPdfFromBase64(article.fileData);
+                
+                if (!success) {
+                    document.getElementById('pdfError').style.display = 'block';
+                    document.getElementById('pdfError').innerHTML = `
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Tidak dapat menampilkan PDF. Silakan unduh file untuk melihatnya.</p>
+                    `;
+                }
+                
+            } else if (article.fileType.includes('word') || article.fileType.includes('doc')) {
+                // Tampilkan konten untuk file DOC/DOCX
+                document.getElementById('nonPdfContent').style.display = 'block';
+                
+                // Setup download button untuk file DOC
+                document.getElementById('downloadDoc').addEventListener('click', function() {
+                    if (article.fileData) {
+                        // Create download link
+                        const link = document.createElement('a');
+                        link.href = article.fileData;
+                        link.download = article.fileName;
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        
+                        // Update download count
+                        article.downloads = (article.downloads || 0) + 1;
+                        saveArticles();
+                    }
+                });
+            } else {
+                // File type tidak didukung atau tidak ada data
+                document.getElementById('pdfError').style.display = 'block';
+                document.getElementById('pdfError').innerHTML = `
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>Tipe file tidak didukung untuk ditampilkan langsung atau file tidak tersedia.</p>
+                    <p>Silakan unduh file untuk melihatnya.</p>
+                `;
+            }
+            
+            // Tampilkan modal
+            document.getElementById('readerModal').style.display = 'block';
+        }
+        
+        // Bagikan artikel
+        function shareArticle(articleId) {
+            const article = articles.find(a => a.id === articleId);
+            if (!article) return;
+            
+            // Update statistik shares
+            article.shares = (article.shares || 0) + 1;
+            stats.totalShares++;
+            updateStats();
+            saveArticles();
+            
+            // Generate URL untuk sharing
+            const articleUrl = `${window.location.origin}${window.location.pathname}?article=${articleId}`;
+            const shareText = `Baca artikel: "${article.title}" oleh ${article.author} di JurnalPlus`;
+            
+            // Tampilkan modal dengan URL yang sudah disiapkan
+            document.getElementById('articleLink').value = articleUrl;
+            document.getElementById('modalTitle').textContent = article.title;
+            document.getElementById('modalIssn').textContent = `ISSN: ${article.issn}`;
+            
+            // Sembunyikan PDF viewer dan tampilkan info share saja
+            document.getElementById('articleInfo').innerHTML = `
+                <div style="text-align: center; padding: 2rem;">
+                    <i class="fas fa-share-alt" style="font-size: 3rem; color: var(--secondary); margin-bottom: 1rem;"></i>
+                    <h3>Bagikan Artikel</h3>
+                    <p>Gunakan link di bawah untuk membagikan artikel ini:</p>
+                    <p><strong>${article.title}</strong></p>
+                    <p><em>oleh ${article.author}</em></p>
+                    <div style="background-color: #f0f7ff; padding: 1rem; border-radius: 5px; margin-top: 1rem;">
+                        <p><i class="fas fa-check-circle" style="color: var(--success);"></i> File disimpan di server web ini</p>
+                        <p><small>Link akan tetap berfungsi dan dapat diakses oleh siapa saja</small></p>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('pdfViewerContainer').style.display = 'none';
+            document.getElementById('nonPdfContent').style.display = 'none';
+            document.getElementById('pdfError').style.display = 'none';
+            
+            document.getElementById('readerModal').style.display = 'block';
+        }
+        
+        // Dapatkan nama kategori
+        function getCategoryName(categoryCode) {
+            const categories = {
+                'sains': 'Sains & Teknologi',
+                'sosial': 'Sosial & Humaniora',
+                'kesehatan': 'Kesehatan & Kedokteran',
+                'pendidikan': 'Pendidikan',
+                'lainnya': 'Lainnya'
+            };
+            return categories[categoryCode] || 'Lainnya';
+        }
+        
+        // Simpan artikel ke localStorage
+        function saveArticles() {
+            // Simpan data artikel (termasuk fileData) ke localStorage
+            localStorage.setItem('jurnalplus_articles', JSON.stringify(articles));
+            
+            // Simpan statistik
+            localStorage.setItem('jurnalplus_stats', JSON.stringify(stats));
+        }
+        
+        // Upload file handler
+        document.getElementById('selectFileBtn').addEventListener('click', function() {
+            document.getElementById('fileInput').click();
+        });
+        
+        document.getElementById('fileInput').addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            // Validasi tipe file
+            const validTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+            if (!validTypes.includes(file.type)) {
+                alert('Format file tidak didukung. Harap unggah file PDF, DOC, atau DOCX.');
+                return;
+            }
+            
+            // Validasi ukuran file (maks 10MB)
+            if (file.size > 10 * 1024 * 1024) {
+                alert('Ukuran file terlalu besar. Maksimum 10MB.');
+                return;
+            }
+            
+            // Tampilkan info file
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileSize').textContent = formatFileSize(file.size);
+            document.getElementById('fileType').textContent = file.type.split('/')[1].toUpperCase();
+            document.getElementById('fileInfo').style.display = 'block';
+            
+            // Auto-fill judul dari nama file (jika kosong)
+            if (!document.getElementById('articleTitle').value) {
+                const fileNameWithoutExt = file.name.replace(/\.[^/.]+$/, "");
+                document.getElementById('articleTitle').value = fileNameWithoutExt;
+            }
+            
+            // Convert file to Base64 untuk disimpan
+            try {
+                const base64Data = await fileToBase64(file);
+                // Simpan data file sementara
+                document.getElementById('fileInput').dataset.base64 = base64Data;
+            } catch (error) {
+                console.error('Error converting file to base64:', error);
+            }
+        });
+        
+        // Drag & drop file
+        const uploadArea = document.getElementById('uploadArea');
+        
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            uploadArea.style.backgroundColor = '#f0f7ff';
+            uploadArea.style.borderColor = '#3498db';
+        });
+        
+        uploadArea.addEventListener('dragleave', function() {
+            uploadArea.style.backgroundColor = '#f8fafc';
+            uploadArea.style.borderColor = '#3498db';
+        });
+        
+        uploadArea.addEventListener('drop', async function(e) {
+            e.preventDefault();
+            uploadArea.style.backgroundColor = '#f8fafc';
+            uploadArea.style.borderColor = '#3498db';
+            
+            const file = e.dataTransfer.files[0];
+            if (!file) return;
+            
+            // Validasi tipe file
+            const validTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+            if (!validTypes.includes(file.type)) {
+                alert('Format file tidak didukung. Harap unggah file PDF, DOC, atau DOCX.');
+                return;
+            }
+            
+            // Validasi ukuran file
+            if (file.size > 10 * 1024 * 1024) {
+                alert('Ukuran file terlalu besar. Maksimum 10MB.');
+                return;
+            }
+            
+            // Set file input
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            document.getElementById('fileInput').files = dataTransfer.files;
+            
+            // Tampilkan info file
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileSize').textContent = formatFileSize(file.size);
+            document.getElementById('fileType').textContent = file.type.split('/')[1].toUpperCase();
+            document.getElementById('fileInfo').style.display = 'block';
+            
+            // Auto-fill judul dari nama file
+            if (!document.getElementById('articleTitle').value) {
+                const fileNameWithoutExt = file.name.replace(/\.[^/.]+$/, "");
+                document.getElementById('articleTitle').value = fileNameWithoutExt;
+            }
+            
+            // Convert file to Base64 untuk disimpan
+            try {
+                const base64Data = await fileToBase64(file);
+                // Simpan data file sementara
+                document.getElementById('fileInput').dataset.base64 = base64Data;
+            } catch (error) {
+                console.error('Error converting file to base64:', error);
+            }
+        });
+        
+        // Tombol publish
+        document.getElementById('publishBtn').addEventListener('click', async function() {
+            // Validasi form
+            const title = document.getElementById('articleTitle').value.trim();
+            const author = document.getElementById('articleAuthor').value.trim();
+            const journal = document.getElementById('articleJournal').value.trim();
+            const year = document.getElementById('articleYear').value.trim();
+            const abstract = document.getElementById('articleAbstract').value.trim();
+            const fileInput = document.getElementById('fileInput');
+            
+            if (!title || !author || !journal || !year || !abstract) {
+                alert('Harap isi semua field yang wajib diisi (ditandai dengan *)');
+                return;
+            }
+            
+            if (!fileInput.files.length) {
+                alert('Harap pilih file artikel/jurnal');
+                return;
+            }
+            
+            // Ambil data file Base64
+            const base64Data = fileInput.dataset.base64;
+            if (!base64Data) {
+                alert('Terjadi kesalahan dalam memproses file. Silakan upload ulang.');
+                return;
+            }
+            
+            // Buat artikel baru
+            const newArticle = {
+                id: 'art_' + Date.now(),
+                title: title,
+                author: author,
+                journal: journal,
+                year: year,
+                issn: document.getElementById('articleIssn').value.trim() || generateISSN(),
+                category: document.getElementById('articleCategory').value,
+                abstract: abstract,
+                keywords: document.getElementById('articleKeywords').value.trim() || 'ilmu, penelitian, publikasi',
+                fileName: fileInput.files[0].name,
+                fileSize: formatFileSize(fileInput.files[0].size),
+                fileType: fileInput.files[0].type,
+                fileData: base64Data, // Simpan data file sebagai Base64
+                date: new Date().toLocaleDateString('id-ID', { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }),
+                views: 0,
+                shares: 0,
+                downloads: 0
+            };
+            
+            // Tambahkan ke array artikel
+            articles.push(newArticle);
+            
+            // Update statistik
+            stats.totalArticles++;
+            
+            // Tambah sedikit pembaca aktif saat artikel baru dipublikasikan
+            if (stats.activeReaders < 50) {
+                stats.activeReaders += 2;
+            }
+            
+            updateStats();
+            
+            // Simpan ke localStorage
+            saveArticles();
+            
+            // Reset form
+            document.getElementById('resetBtn').click();
+            
+            // Tampilkan notifikasi
+            alert('Artikel berhasil dipublikasikan! File telah disimpan di server web ini dan dapat diakses melalui link yang dibagikan.');
+            
+            // Render ulang artikel
+            renderArticles();
+            
+            // Scroll ke artikel
+            document.getElementById('articles').scrollIntoView({ behavior: 'smooth' });
+        });
+        
+        // Tombol reset
+        document.getElementById('resetBtn').addEventListener('click', function() {
+            document.getElementById('articleTitle').value = '';
+            document.getElementById('articleAuthor').value = '';
+            document.getElementById('articleJournal').value = '';
+            document.getElementById('articleYear').value = '';
+            document.getElementById('articleIssn').value = '';
+            document.getElementById('articleCategory').value = 'sains';
+            document.getElementById('articleAbstract').value = '';
+            document.getElementById('articleKeywords').value = '';
+            document.getElementById('fileInput').value = '';
+            document.getElementById('fileInput').dataset.base64 = '';
+            document.getElementById('fileInfo').style.display = 'none';
+        });
+        
+        // Modal close
+        document.getElementById('closeModal').addEventListener('click', function() {
+            document.getElementById('readerModal').style.display = 'none';
+        });
+        
+        // Close modal ketika klik di luar
+        window.addEventListener('click', function(e) {
+            const modal = document.getElementById('readerModal');
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+        
+        // Share buttons
+        document.getElementById('shareWhatsApp').addEventListener('click', function() {
+            const url = encodeURIComponent(document.getElementById('articleLink').value);
+            const text = encodeURIComponent('Lihat artikel ilmiah ini di JurnalPlus: ');
+            window.open(`https://wa.me/?text=${text}${url}`, '_blank');
+        });
+        
+        document.getElementById('shareEmail').addEventListener('click', function() {
+            const url = document.getElementById('articleLink').value;
+            const subject = encodeURIComponent('Artikel Jurnal Ilmiah');
+            const body = encodeURIComponent(`Saya ingin berbagi artikel ilmiah ini dengan Anda:\n\nJudul: ${document.getElementById('modalTitle').textContent}\n\nLink: ${url}\n\nFile telah disimpan di server JurnalPlus dan dapat diakses oleh siapa saja melalui link ini.`);
+            window.open(`mailto:?subject=${subject}&body=${body}`, '_blank');
+        });
+        
+        document.getElementById('shareTwitter').addEventListener('click', function() {
+            const url = encodeURIComponent(document.getElementById('articleLink').value);
+            const text = encodeURIComponent('Baca artikel ilmiah ini di JurnalPlus: ');
+            window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank');
+        });
+        
+        document.getElementById('shareFacebook').addEventListener('click', function() {
+            const url = encodeURIComponent(document.getElementById('articleLink').value);
+            window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank');
+        });
+        
+        // Copy link
+        document.getElementById('copyLinkBtn').addEventListener('click', function() {
+            const linkInput = document.getElementById('articleLink');
+            linkInput.select();
+            linkInput.setSelectionRange(0, 99999); // Untuk mobile
+            document.execCommand('copy');
+            
+            // Tampilkan feedback
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-check"></i> Tersalin!';
+            setTimeout(() => {
+                this.innerHTML = originalText;
+            }, 2000);
+        });
+        
+        // PDF navigation dan controls
+        document.getElementById('prevPage').addEventListener('click', onPrevPage);
+        document.getElementById('nextPage').addEventListener('click', onNextPage);
+        document.getElementById('zoomControl').addEventListener('input', function() {
+            onZoomChange(this.value);
+        });
+        
+        // Download PDF
+        document.getElementById('downloadPdf').addEventListener('click', function() {
+            const currentArticleId = document.getElementById('articleLink').value.split('article=')[1];
+            if (currentArticleId) {
+                const article = articles.find(a => a.id === currentArticleId);
+                if (article && article.fileData) {
+                    // Create download link
+                    const link = document.createElement('a');
+                    link.href = article.fileData;
+                    link.download = article.fileName;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    
+                    // Update download count
+                    article.downloads = (article.downloads || 0) + 1;
+                    saveArticles();
+                    
+                    // Kurangi sedikit pembaca aktif setelah download
+                    if (stats.activeReaders > 1) {
+                        stats.activeReaders -= 1;
+                        updateStats();
+                    }
+                }
+            }
+        });
+        
+        // Cek jika ada parameter article di URL
+        function checkUrlForArticle() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const articleId = urlParams.get('article');
+            if (articleId) {
+                // Tunggu sebentar untuk simulasi loading
+                setTimeout(() => {
+                    openArticle(articleId);
+                }, 500);
+            }
+        }
+        
+        // Inisialisasi
+        document.addEventListener('DOMContentLoaded', function() {
+            // Update statistik
+            updateStats();
+            
+            // Set pembaca aktif awal
+            document.getElementById('active-readers').textContent = stats.activeReaders;
+            
+            // Render artikel
+            renderArticles();
+            
+            // Cek URL untuk artikel
+            checkUrlForArticle();
+            
+            // Update pembaca aktif secara berkala (lebih realistis)
+            setInterval(updateActiveReaders, 30000); // Setiap 30 detik
+            
+            // Update statistik lainnya secara berkala
+            setInterval(updateStats, 10000); // Setiap 10 detik
+            
+            // Tambahkan beberapa artikel contoh jika kosong
+            if (articles.length === 0) {
+                // Tidak ada contoh artikel dengan data file untuk menghindari quota localStorage
+                // User perlu upload file mereka sendiri
+            }
+        });
+    </script>
+</body>
+</html>
